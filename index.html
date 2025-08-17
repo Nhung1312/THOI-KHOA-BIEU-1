@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Lịch Học Thêm Toán Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        
+        .glass-effect {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            color: #e2e8f0;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .notification {
+            animation: slideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%) scale(0.8); opacity: 0; }
+            to { transform: translateX(0) scale(1); opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        .calendar-cell {
+            min-height: 130px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .calendar-cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .calendar-cell:hover::before {
+            left: 100%;
+        }
+        
+        .calendar-cell:hover {
+            background: linear-gradient(135deg, #374151, #4b5563);
+            transform: scale(1.02);
+        }
+        
+        .session-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .session-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        
+        .session-card:hover::before {
+            transform: translateX(100%);
+        }
+        
+        .session-card:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .floating-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .tab-button {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .tab-button::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+        }
+        
+        .tab-button.active::after {
+            width: 100%;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background-image: linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, .2) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, .2) 50%,
+                rgba(255, 255, 255, .2) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 50px 50px;
+            animation: move 2s linear infinite;
+        }
+        
+        @keyframes move {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(51, 65, 85, 0.7));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #e2e8f0;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-content {
+            animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes modalSlideIn {
+            from { transform: scale(0.9) translateY(-20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        
+        .input-focus {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .input-focus:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+        
+        .group-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(51, 65, 85, 0.85));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 to-slate-800 min-h-screen text-slate-100">
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="text-center mb-8 floating-animation">
+            <div class="inline-block glass-effect rounded-3xl px-8 py-6 mb-4">
+                <h1 class="text-5xl font-bold gradient-text mb-3">📚 Quản Lý Lịch Học Thêm Toán Pro</h1>
+                <p class="text-slate-300 text-lg font-medium">Theo dõi tiến độ học tập với lịch tuần và thống kê chi tiết</p>
+                <div class="flex justify-center gap-4 mt-4">
+                    <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                        ✨ Phiên bản Pro
+                    </div>
+                    <div class="bg-gradient-to-r from-green-500 to-teal-600 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                        🚀 Nâng cao
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="glass-effect rounded-2xl shadow-2xl mb-8 card-hover">
+            <div class="flex">
+                <button onclick="switchTab('calendar')" id="calendarTab" 
+                        class="tab-button active flex-1 py-5 px-8 text-center font-bold text-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-l-2xl">
+                    📅 Lịch Tuần
+                </button>
+                <button onclick="switchTab('groups')" id="groupsTab" 
+                        class="tab-button flex-1 py-5 px-8 text-center font-bold text-lg text-slate-300 hover:text-slate-100 hover:bg-slate-700">
+                    👥 Quản Lý Nhóm
+                </button>
+                <button onclick="switchTab('stats')" id="statsTab" 
+                        class="tab-button flex-1 py-5 px-8 text-center font-bold text-lg text-slate-300 hover:text-slate-100 hover:bg-slate-700 rounded-r-2xl">
+                    📊 Thống Kê
+                </button>
+            </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div id="calendarView" class="tab-content">
+            <div class="glass-effect rounded-2xl shadow-2xl p-8 mb-8 card-hover">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold gradient-text">🗓️ Lịch Học Tuần</h2>
+                    <div class="flex gap-4 items-center">
+                        <button onclick="toggleLunarCalendar()" 
+                                class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-4 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105 text-sm">
+                            🌙 <span id="lunarToggleText">Ẩn lịch âm</span>
+                        </button>
+                        <button onclick="changeWeek(-1)" class="bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105">
+                            ← Tuần trước
+                        </button>
+                        <button onclick="goToCurrentWeek()" class="btn-primary text-white px-6 py-3 rounded-xl font-semibold">
+                            🏠 Tuần hiện tại
+                        </button>
+                        <button onclick="changeWeek(1)" class="bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105">
+                            Tuần sau →
+                        </button>
+                    </div>
+                </div>
+                <div id="weekDisplay" class="text-center text-slate-200 mb-6 text-lg font-semibold bg-gradient-to-r from-slate-700 to-slate-600 py-3 rounded-xl"></div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-2 bg-slate-800 rounded-xl overflow-hidden shadow-inner p-2">
+                    <!-- Calendar will be rendered here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Groups Management View -->
+        <div id="groupsView" class="tab-content hidden">
+            <!-- Add Group Form -->
+            <div class="glass-effect rounded-2xl shadow-2xl p-8 mb-8 card-hover">
+                <h2 class="text-3xl font-bold gradient-text mb-6">➕ Thêm Nhóm Mới</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+                    <input type="text" id="groupName" placeholder="Tên nhóm (VD: Lớp 9A)" 
+                           class="input-focus px-6 py-4 border-2 border-slate-600 bg-slate-700 text-slate-100 rounded-xl focus:ring-4 focus:ring-blue-400 focus:border-blue-400 font-medium placeholder-slate-400">
+                    <input type="color" id="groupColor" value="#3B82F6" 
+                           class="input-focus px-3 py-4 border-2 border-slate-600 bg-slate-700 rounded-xl h-14 cursor-pointer">
+                    <input type="number" id="sessionFee" placeholder="Học phí/buổi (VNĐ)" 
+                           class="input-focus px-6 py-4 border-2 border-slate-600 bg-slate-700 text-slate-100 rounded-xl focus:ring-4 focus:ring-blue-400 focus:border-blue-400 font-medium placeholder-slate-400">
+                    <input type="date" id="startDate" 
+                           class="input-focus px-6 py-4 border-2 border-slate-600 bg-slate-700 text-slate-100 rounded-xl focus:ring-4 focus:ring-blue-400 focus:border-blue-400 font-medium">
+                    <button onclick="addGroup()" 
+                            class="btn-primary text-white font-bold py-4 px-8 rounded-xl text-lg">
+                        ✨ Thêm Nhóm
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Số buổi đã học trước đó</label>
+                        <input type="number" id="previousSessions" placeholder="0" min="0" 
+                               class="w-full px-4 py-3 border border-slate-600 bg-slate-700 text-slate-100 rounded-lg focus:ring-2 focus:ring-blue-400 placeholder-slate-400">
+                        <p class="text-xs text-slate-400 mt-1">Nhập số buổi nhóm đã học trước khi sử dụng phần mềm</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Ghi chú</label>
+                        <input type="text" id="groupNotes" placeholder="Ghi chú thêm (tùy chọn)" 
+                               class="w-full px-4 py-3 border border-slate-600 bg-slate-700 text-slate-100 rounded-lg focus:ring-2 focus:ring-blue-400 placeholder-slate-400">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Buổi 1</label>
+                        <div class="flex gap-2">
+                            <select id="weekday1" class="flex-1 px-4 py-3 border border-slate-600 bg-slate-700 text-slate-100 rounded-lg">
+                                <option value="">Chọn ngày</option>
+                                <option value="1">Thứ 2</option>
+                                <option value="2">Thứ 3</option>
+                                <option value="3">Thứ 4</option>
+                                <option value="4">Thứ 5</option>
+                                <option value="5">Thứ 6</option>
+                                <option value="6">Thứ 7</option>
+                                <option value="0">Chủ nhật</option>
+                            </select>
+                            <input type="time" id="time1" value="19:00" 
+                                   class="px-4 py-3 border border-slate-600 bg-slate-700 text-slate-100 rounded-lg">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Buổi 2</label>
+                        <div class="flex gap-2">
+                            <select id="weekday2" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg">
+                                <option value="">Chọn ngày</option>
+                                <option value="1">Thứ 2</option>
+                                <option value="2">Thứ 3</option>
+                                <option value="3">Thứ 4</option>
+                                <option value="4">Thứ 5</option>
+                                <option value="5">Thứ 6</option>
+                                <option value="6">Thứ 7</option>
+                                <option value="0">Chủ nhật</option>
+                            </select>
+                            <input type="time" id="time2" value="19:00" 
+                                   class="px-4 py-3 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Groups List -->
+            <div id="groupsList">
+                <!-- Groups will be rendered here -->
+            </div>
+        </div>
+
+        <!-- Statistics View -->
+        <div id="statsView" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card rounded-2xl shadow-2xl p-8 text-center">
+                    <div class="text-5xl mb-3">👥</div>
+                    <div class="text-4xl font-bold bg-gradient-to-r from-blue-500 to-blue-600 bg-clip-text text-transparent" id="totalGroups">0</div>
+                    <div class="text-gray-600 font-semibold text-lg">Tổng nhóm</div>
+                </div>
+                <div class="stat-card rounded-2xl shadow-2xl p-8 text-center">
+                    <div class="text-5xl mb-3">📚</div>
+                    <div class="text-4xl font-bold bg-gradient-to-r from-green-500 to-green-600 bg-clip-text text-transparent" id="totalSessions">0</div>
+                    <div class="text-gray-600 font-semibold text-lg">Tổng buổi học</div>
+                </div>
+                <div class="stat-card rounded-2xl shadow-2xl p-8 text-center">
+                    <div class="text-5xl mb-3">💰</div>
+                    <div class="text-4xl font-bold bg-gradient-to-r from-purple-500 to-purple-600 bg-clip-text text-transparent" id="totalRevenue">0đ</div>
+                    <div class="text-gray-600 font-semibold text-lg">Tổng doanh thu</div>
+                </div>
+                <div class="stat-card rounded-2xl shadow-2xl p-8 text-center">
+                    <div class="text-5xl mb-3">📊</div>
+                    <div class="text-4xl font-bold bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent" id="attendanceRate">0%</div>
+                    <div class="text-gray-600 font-semibold text-lg">Tỷ lệ tham gia</div>
+                </div>
+            </div>
+            
+            <div class="glass-effect rounded-2xl shadow-2xl p-8 card-hover">
+                <h3 class="text-3xl font-bold gradient-text mb-6">📈 Thống Kê Chi Tiết Theo Nhóm</h3>
+                <div id="detailedStats">
+                    <!-- Detailed stats will be rendered here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Add Session Modal -->
+        <div id="quickAddModal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50">
+            <div class="modal-content glass-effect rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+                <h3 class="text-2xl font-bold gradient-text mb-6">⚡ Thêm Buổi Học Nhanh</h3>
+                <div id="quickAddContent">
+                    <!-- Content will be populated dynamically -->
+                </div>
+                <div class="flex gap-4 mt-6">
+                    <button onclick="closeQuickAdd()" class="flex-1 bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300">
+                        ❌ Hủy
+                    </button>
+                    <button onclick="confirmQuickAdd()" class="flex-1 btn-primary text-white py-3 px-6 rounded-xl font-semibold">
+                        ✅ Xác nhận
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Group Modal -->
+        <div id="editGroupModal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50">
+            <div class="modal-content glass-effect rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto shadow-2xl">
+                <h3 class="text-2xl font-bold gradient-text mb-6">✏️ Chỉnh Sửa Nhóm</h3>
+                <div id="editGroupContent">
+                    <!-- Content will be populated dynamically -->
+                </div>
+                <div class="flex gap-4 mt-6">
+                    <button onclick="closeEditGroup()" class="flex-1 bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300">
+                        ❌ Hủy
+                    </button>
+                    <button onclick="saveGroupEdit()" class="flex-1 btn-primary text-white py-3 px-6 rounded-xl font-semibold">
+                        💾 Lưu thay đổi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manage Students Modal -->
+        <div id="studentsModal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50">
+            <div class="modal-content glass-effect rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto shadow-2xl">
+                <h3 class="text-2xl font-bold gradient-text mb-6">👥 Quản Lý Học Sinh</h3>
+                <div id="studentsContent">
+                    <!-- Content will be populated dynamically -->
+                </div>
+                <div class="flex gap-4 mt-6">
+                    <button onclick="closeStudentsModal()" class="flex-1 btn-primary text-white py-3 px-6 rounded-xl font-semibold">
+                        ✅ Đóng
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div id="notifications" class="fixed top-4 right-4 space-y-2 z-50"></div>
+    </div>
+
+    <script>
+        // Lunar calendar conversion functions
+        const lunarCalendar = {
+            // Lunar calendar data for years 2020-2030
+            lunarInfo: [
+                0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2,
+                0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977,
+                0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970
+            ],
+            
+            solarMonth: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+            
+            gan: ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"],
+            zhi: ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"],
+            animals: ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"],
+            
+            // Convert solar date to lunar date
+            solarToLunar: function(solarYear, solarMonth, solarDay) {
+                let baseYear = 1900;
+                let baseMonth = 1;
+                let baseDay = 31;
+                
+                // Calculate days from base date
+                let daysDiff = 0;
+                
+                // Add days for years
+                for (let year = baseYear; year < solarYear; year++) {
+                    daysDiff += this.isLeapYear(year) ? 366 : 365;
+                }
+                
+                // Add days for months in current year
+                for (let month = 1; month < solarMonth; month++) {
+                    daysDiff += this.getDaysInMonth(solarYear, month);
+                }
+                
+                // Add remaining days
+                daysDiff += solarDay - baseDay;
+                
+                // Convert to lunar
+                let lunarYear = 1900;
+                let lunarMonth = 1;
+                let lunarDay = 1;
+                
+                // Simplified conversion (approximation)
+                let tempDays = daysDiff;
+                while (tempDays > 0) {
+                    let daysInLunarYear = this.getDaysInLunarYear(lunarYear);
+                    if (tempDays >= daysInLunarYear) {
+                        tempDays -= daysInLunarYear;
+                        lunarYear++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                while (tempDays > 0) {
+                    let daysInLunarMonth = this.getDaysInLunarMonth(lunarYear, lunarMonth);
+                    if (tempDays >= daysInLunarMonth) {
+                        tempDays -= daysInLunarMonth;
+                        lunarMonth++;
+                        if (lunarMonth > 12) {
+                            lunarMonth = 1;
+                            lunarYear++;
+                        }
+                    } else {
+                        lunarDay = tempDays + 1;
+                        break;
+                    }
+                }
+                
+                return {
+                    year: lunarYear,
+                    month: lunarMonth,
+                    day: lunarDay,
+                    yearName: this.getYearName(lunarYear),
+                    monthName: this.getMonthName(lunarMonth),
+                    dayName: this.getDayName(lunarDay)
+                };
+            },
+            
+            isLeapYear: function(year) {
+                return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+            },
+            
+            getDaysInMonth: function(year, month) {
+                if (month === 2) {
+                    return this.isLeapYear(year) ? 29 : 28;
+                }
+                return this.solarMonth[month - 1];
+            },
+            
+            getDaysInLunarYear: function(year) {
+                // Simplified - return average lunar year length
+                return 354;
+            },
+            
+            getDaysInLunarMonth: function(year, month) {
+                // Simplified - alternate between 29 and 30 days
+                return month % 2 === 1 ? 30 : 29;
+            },
+            
+            getYearName: function(year) {
+                let ganIndex = (year - 4) % 10;
+                let zhiIndex = (year - 4) % 12;
+                return this.gan[ganIndex] + " " + this.zhi[zhiIndex];
+            },
+            
+            getMonthName: function(month) {
+                const monthNames = ["", "Giêng", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "Tám", "Chín", "Mười", "Một", "Chạp"];
+                return monthNames[month];
+            },
+            
+            getDayName: function(day) {
+                return day.toString();
+            },
+            
+            // Get lunar date string
+            getLunarDateString: function(solarDate) {
+                const lunar = this.solarToLunar(solarDate.getFullYear(), solarDate.getMonth() + 1, solarDate.getDate());
+                return `${lunar.day}/${lunar.month} âm`;
+            },
+            
+            // Check if it's a special lunar day
+            isSpecialLunarDay: function(solarDate) {
+                const lunar = this.solarToLunar(solarDate.getFullYear(), solarDate.getMonth() + 1, solarDate.getDate());
+                
+                // Special days: 1st, 15th of lunar month, and major holidays
+                if (lunar.day === 1 || lunar.day === 15) {
+                    return { type: 'special', name: lunar.day === 1 ? 'Mồng 1' : 'Rằm' };
+                }
+                
+                // Tet holiday (1/1 lunar)
+                if (lunar.month === 1 && lunar.day === 1) {
+                    return { type: 'holiday', name: 'Tết Nguyên Đán' };
+                }
+                
+                // Mid-Autumn Festival (15/8 lunar)
+                if (lunar.month === 8 && lunar.day === 15) {
+                    return { type: 'holiday', name: 'Tết Trung Thu' };
+                }
+                
+                return null;
+            }
+        };
+
+        let groups = JSON.parse(localStorage.getItem('mathGroupsPro')) || [];
+        let groupIdCounter = parseInt(localStorage.getItem('groupIdCounterPro')) || 1;
+        let currentWeekStart = getWeekStart(new Date());
+        let currentTab = 'calendar';
+        let quickAddData = null;
+        let showLunarCalendar = JSON.parse(localStorage.getItem('showLunarCalendar')) || true;
+
+        function saveData() {
+            localStorage.setItem('mathGroupsPro', JSON.stringify(groups));
+            localStorage.setItem('groupIdCounterPro', groupIdCounter.toString());
+        }
+
+        function getWeekStart(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            // Tuần bắt đầu từ thứ 2 (Monday = 1)
+            // Nếu là Chủ nhật (0), lùi về 6 ngày để về thứ 2
+            // Nếu là thứ 2-7 (1-6), lùi về (day-1) ngày để về thứ 2
+            const diff = day === 0 ? -6 : 1 - day;
+            const result = new Date(d);
+            result.setDate(d.getDate() + diff);
+            return result;
+        }
+
+        function getSessionNumber(group, dateStr, scheduleIndex) {
+            const startDate = new Date(group.startDate);
+            const currentDate = new Date(dateStr);
+            
+            // Count sessions from start date to current date
+            let sessionCount = group.previousSessions + 1;
+            
+            // Count sessions between start date and current date
+            const tempDate = new Date(startDate);
+            while (tempDate < currentDate) {
+                const weekday = tempDate.getDay();
+                group.schedule.forEach((schedule, index) => {
+                    if (schedule.weekday === weekday && index <= scheduleIndex) {
+                        sessionCount++;
+                    }
+                });
+                tempDate.setDate(tempDate.getDate() + 1);
+            }
+            
+            return sessionCount;
+        }
+
+        function addGroup() {
+            const name = document.getElementById('groupName').value.trim();
+            const color = document.getElementById('groupColor').value;
+            const fee = parseFloat(document.getElementById('sessionFee').value) || 0;
+            const startDate = document.getElementById('startDate').value;
+            const previousSessions = parseInt(document.getElementById('previousSessions').value) || 0;
+            const notes = document.getElementById('groupNotes').value.trim();
+            const weekday1 = document.getElementById('weekday1').value;
+            const time1 = document.getElementById('time1').value;
+            const weekday2 = document.getElementById('weekday2').value;
+            const time2 = document.getElementById('time2').value;
+            
+            if (!name || !weekday1 || !weekday2 || !time1 || !time2) {
+                showNotification('Vui lòng điền đầy đủ thông tin!', 'error');
+                return;
+            }
+
+            if (weekday1 === weekday2) {
+                showNotification('Hai buổi học không thể cùng ngày!', 'error');
+                return;
+            }
+
+            const newGroup = {
+                id: groupIdCounter++,
+                name: name,
+                color: color,
+                sessionFee: fee,
+                startDate: startDate || new Date().toISOString().split('T')[0],
+                previousSessions: previousSessions,
+                notes: notes,
+                schedule: [
+                    { weekday: parseInt(weekday1), time: time1 },
+                    { weekday: parseInt(weekday2), time: time2 }
+                ],
+                sessions: [],
+                totalSessions: previousSessions,
+                attendedSessions: previousSessions,
+                students: []
+            };
+
+            groups.push(newGroup);
+            saveData();
+            renderCurrentView();
+            
+            // Clear form
+            document.getElementById('groupName').value = '';
+            document.getElementById('groupColor').value = '#3B82F6';
+            document.getElementById('sessionFee').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('previousSessions').value = '';
+            document.getElementById('groupNotes').value = '';
+            document.getElementById('weekday1').value = '';
+            document.getElementById('time1').value = '19:00';
+            document.getElementById('weekday2').value = '';
+            document.getElementById('time2').value = '19:00';
+            
+            const message = previousSessions > 0 ? 
+                `Đã thêm nhóm "${name}" với ${previousSessions} buổi đã học!` : 
+                `Đã thêm nhóm "${name}" thành công!`;
+            showNotification(message, 'success');
+        }
+
+        function deleteGroup(groupId) {
+            if (confirm('Bạn có chắc chắn muốn xóa nhóm này?')) {
+                groups = groups.filter(g => g.id !== groupId);
+                saveData();
+                renderCurrentView();
+                showNotification('Đã xóa nhóm thành công!', 'success');
+            }
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons with new styling
+            document.querySelectorAll('[id$="Tab"]').forEach(btn => {
+                btn.className = 'tab-button flex-1 py-5 px-8 text-center font-bold text-lg text-gray-600 hover:text-gray-800 hover:bg-gray-50';
+            });
+            
+            // Set active tab styling
+            const activeTab = document.getElementById(tab + 'Tab');
+            if (tab === 'calendar') {
+                activeTab.className = 'tab-button active flex-1 py-5 px-8 text-center font-bold text-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-l-2xl';
+            } else if (tab === 'stats') {
+                activeTab.className = 'tab-button active flex-1 py-5 px-8 text-center font-bold text-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-r-2xl';
+            } else {
+                activeTab.className = 'tab-button active flex-1 py-5 px-8 text-center font-bold text-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white';
+            }
+            
+            // Show/hide views
+            document.querySelectorAll('.tab-content').forEach(view => view.classList.add('hidden'));
+            document.getElementById(tab + 'View').classList.remove('hidden');
+            
+            renderCurrentView();
+        }
+
+        function renderCurrentView() {
+            switch(currentTab) {
+                case 'calendar':
+                    renderCalendar();
+                    break;
+                case 'groups':
+                    renderGroups();
+                    break;
+                case 'stats':
+                    renderStats();
+                    break;
+            }
+        }
+
+        function renderCalendar() {
+            const weekStart = new Date(currentWeekStart);
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekEnd.getDate() + 6);
+            
+            document.getElementById('weekDisplay').textContent = 
+                `${weekStart.toLocaleDateString('vi-VN')} - ${weekEnd.toLocaleDateString('vi-VN')}`;
+            
+            const days = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+            let calendarHTML = '';
+            
+            // Header
+            days.forEach(day => {
+                calendarHTML += `<div class="bg-slate-700 p-3 text-center font-semibold text-slate-200">${day}</div>`;
+            });
+            
+            // Calendar cells
+            for (let i = 0; i < 7; i++) {
+                const currentDate = new Date(weekStart);
+                currentDate.setDate(currentDate.getDate() + i);
+                const dateStr = currentDate.toISOString().split('T')[0];
+                const isToday = dateStr === new Date().toISOString().split('T')[0];
+                
+                // Get lunar date info
+                const lunarDateStr = showLunarCalendar ? lunarCalendar.getLunarDateString(currentDate) : '';
+                const specialDay = showLunarCalendar ? lunarCalendar.isSpecialLunarDay(currentDate) : null;
+                
+                calendarHTML += `
+                    <div class="calendar-cell border-l border-b p-2 ${isToday ? 'bg-slate-700' : 'bg-slate-800'} ${specialDay ? 'border-yellow-400 border-2' : ''}">
+                        <div class="text-sm font-medium text-slate-200 mb-2">
+                            <div class="flex justify-between items-start">
+                                <span class="text-lg">${currentDate.getDate()}</span>
+                                ${isToday ? '<span class="text-blue-400 text-xs">(Hôm nay)</span>' : ''}
+                            </div>
+                            ${showLunarCalendar ? `
+                                <div class="text-xs text-slate-400 mt-1">
+                                    ${lunarDateStr}
+                                    ${specialDay ? `<div class="text-yellow-400 font-semibold">${specialDay.name}</div>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="space-y-1">
+                            ${getSessionsForDate(currentDate, dateStr)}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('calendarGrid').innerHTML = calendarHTML;
+        }
+
+        function getSessionsForDate(date, dateStr) {
+            const weekday = date.getDay();
+            let sessionsHTML = '';
+            
+            groups.forEach(group => {
+                group.schedule.forEach(schedule => {
+                    if (schedule.weekday === weekday) {
+                        const existingSession = group.sessions.find(s => s.date === dateStr && s.scheduleIndex === group.schedule.indexOf(schedule));
+                        const sessionExists = !!existingSession;
+                        const isAttended = sessionExists ? existingSession.attended : null;
+                        
+                        // Calculate session number
+                        const sessionNumber = getSessionNumber(group, dateStr, group.schedule.indexOf(schedule));
+                        
+                        sessionsHTML += `
+                            <div class="session-card text-xs p-2 rounded cursor-pointer border-l-4 bg-slate-700 hover:bg-slate-600" 
+                                 style="border-left-color: ${group.color};"
+                                 onclick="handleSessionClick('${dateStr}', ${group.id}, ${group.schedule.indexOf(schedule)})">
+                                <div class="font-medium text-slate-100">${group.name}</div>
+                                <div class="text-slate-300">${schedule.time}</div>
+                                <div class="text-xs text-slate-400 mb-1">Buổi ${sessionNumber}</div>
+                                <div class="mt-1">
+                                    ${sessionExists ? 
+                                        (isAttended ? '<span class="text-green-400">✅ Có mặt</span>' : '<span class="text-red-400">❌ Vắng</span>') :
+                                        '<span class="text-slate-400">➕ Thêm</span>'
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            });
+            
+            return sessionsHTML;
+        }
+
+        function handleSessionClick(dateStr, groupId, scheduleIndex) {
+            const group = groups.find(g => g.id === groupId);
+            const existingSession = group.sessions.find(s => s.date === dateStr && s.scheduleIndex === scheduleIndex);
+            
+            if (existingSession) {
+                // Toggle attendance or delete
+                quickAddData = { type: 'edit', groupId, sessionId: existingSession.id, dateStr };
+                document.getElementById('quickAddContent').innerHTML = `
+                    <p class="mb-4">Buổi học: <strong>${group.name}</strong></p>
+                    <p class="mb-4">Ngày: <strong>${new Date(dateStr).toLocaleDateString('vi-VN')}</strong></p>
+                    <p class="mb-4">Trạng thái hiện tại: <strong>${existingSession.attended ? 'Có mặt' : 'Vắng mặt'}</strong></p>
+                    <div class="space-y-2">
+                        <button onclick="toggleSessionAttendance(${groupId}, ${existingSession.id})" 
+                                class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg">
+                            ${existingSession.attended ? 'Đánh dấu vắng mặt' : 'Đánh dấu có mặt'}
+                        </button>
+                        <button onclick="deleteSession(${groupId}, ${existingSession.id})" 
+                                class="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg">
+                            Xóa buổi học
+                        </button>
+                    </div>
+                `;
+            } else {
+                // Add new session
+                quickAddData = { type: 'add', groupId, scheduleIndex, dateStr };
+                document.getElementById('quickAddContent').innerHTML = `
+                    <p class="mb-4">Thêm buổi học: <strong>${group.name}</strong></p>
+                    <p class="mb-4">Ngày: <strong>${new Date(dateStr).toLocaleDateString('vi-VN')}</strong></p>
+                    <p class="mb-4">Giờ: <strong>${group.schedule[scheduleIndex].time}</strong></p>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="radio" name="attendance" value="true" checked class="mr-2">
+                            Có mặt
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="attendance" value="false" class="mr-2">
+                            Vắng mặt
+                        </label>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('quickAddModal').classList.remove('hidden');
+            document.getElementById('quickAddModal').classList.add('flex');
+        }
+
+        function closeQuickAdd() {
+            document.getElementById('quickAddModal').classList.add('hidden');
+            document.getElementById('quickAddModal').classList.remove('flex');
+            quickAddData = null;
+        }
+
+        function confirmQuickAdd() {
+            if (quickAddData.type === 'add') {
+                const attended = document.querySelector('input[name="attendance"]:checked').value === 'true';
+                addSessionToGroup(quickAddData.groupId, quickAddData.dateStr, quickAddData.scheduleIndex, attended);
+            }
+            closeQuickAdd();
+        }
+
+        function addSessionToGroup(groupId, dateStr, scheduleIndex, attended = true) {
+            const group = groups.find(g => g.id === groupId);
+            
+            const newSession = {
+                id: Date.now(),
+                date: dateStr,
+                scheduleIndex: scheduleIndex,
+                attended: attended
+            };
+
+            group.sessions.push(newSession);
+            group.totalSessions++;
+            if (attended) group.attendedSessions++;
+            
+            saveData();
+            renderCurrentView();
+            
+            // Check for milestone notifications
+            if (attended) {
+                if (group.attendedSessions % 10 === 0) {
+                    showNotification(`🎉 Chúc mừng! Nhóm "${group.name}" đã hoàn thành ${group.attendedSessions} buổi học!`, 'milestone');
+                } else if (group.attendedSessions % 10 === 9) {
+                    showNotification(`🔥 Nhóm "${group.name}" sắp đạt mốc ${Math.ceil(group.attendedSessions / 10) * 10} buổi! Còn 1 buổi nữa!`, 'info');
+                } else {
+                    showNotification('Đã thêm buổi học!', 'success');
+                }
+            } else {
+                showNotification('Đã thêm buổi học (vắng mặt)!', 'info');
+            }
+        }
+
+        function toggleSessionAttendance(groupId, sessionId) {
+            const group = groups.find(g => g.id === groupId);
+            const session = group.sessions.find(s => s.id === sessionId);
+            
+            session.attended = !session.attended;
+            group.attendedSessions = group.sessions.filter(s => s.attended).length;
+            
+            saveData();
+            renderCurrentView();
+            closeQuickAdd();
+            
+            showNotification(`Đã cập nhật trạng thái: ${session.attended ? 'có mặt' : 'vắng mặt'}`, 'info');
+        }
+
+        function deleteSession(groupId, sessionId) {
+            const group = groups.find(g => g.id === groupId);
+            const session = group.sessions.find(s => s.id === sessionId);
+            
+            group.sessions = group.sessions.filter(s => s.id !== sessionId);
+            group.totalSessions--;
+            if (session.attended) group.attendedSessions--;
+            
+            saveData();
+            renderCurrentView();
+            closeQuickAdd();
+            showNotification('Đã xóa buổi học!', 'success');
+        }
+
+        function changeWeek(direction) {
+            currentWeekStart.setDate(currentWeekStart.getDate() + (direction * 7));
+            renderCalendar();
+        }
+
+        function goToCurrentWeek() {
+            currentWeekStart = getWeekStart(new Date());
+            renderCalendar();
+        }
+
+        function toggleLunarCalendar() {
+            showLunarCalendar = !showLunarCalendar;
+            localStorage.setItem('showLunarCalendar', JSON.stringify(showLunarCalendar));
+            
+            const toggleText = document.getElementById('lunarToggleText');
+            toggleText.textContent = showLunarCalendar ? 'Ẩn lịch âm' : 'Hiện lịch âm';
+            
+            renderCalendar();
+            showNotification(showLunarCalendar ? 'Đã bật hiển thị lịch âm!' : 'Đã tắt hiển thị lịch âm!', 'info');
+        }
+
+        function renderGroups() {
+            const container = document.getElementById('groupsList');
+            
+            if (groups.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-6xl mb-4">📖</div>
+                        <h3 class="text-xl font-semibold text-gray-600 mb-2">Chưa có nhóm nào</h3>
+                        <p class="text-gray-500">Hãy thêm nhóm đầu tiên để bắt đầu theo dõi!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = groups.map(group => `
+                <div class="group-card rounded-2xl shadow-2xl overflow-hidden mb-8 card-hover">
+                    <div class="p-8" style="background: linear-gradient(135deg, ${group.color}, ${group.color}dd);">
+                        <div class="flex justify-between items-start text-white">
+                            <div>
+                                <h3 class="text-3xl font-bold mb-3">${group.name}</h3>
+                                <div class="space-y-2">
+                                    ${group.schedule.map(s => `
+                                        <p class="text-lg opacity-90">📅 ${getWeekdayName(s.weekday)} - ${s.time}</p>
+                                    `).join('')}
+                                </div>
+                                ${group.sessionFee > 0 ? `<p class="text-lg opacity-90 mt-3">💰 ${group.sessionFee.toLocaleString()}đ/buổi</p>` : ''}
+                                ${group.startDate ? `<p class="text-lg opacity-90 mt-2">📆 Bắt đầu: ${formatDate(group.startDate)}</p>` : ''}
+                                ${group.notes ? `<p class="text-lg opacity-90 mt-2">📝 ${group.notes}</p>` : ''}
+                            </div>
+                            <div class="text-right">
+                                <div class="text-5xl font-bold pulse-animation">${group.attendedSessions}</div>
+                                <div class="text-lg opacity-90 font-semibold">buổi đã học</div>
+                                <div class="text-lg opacity-75 mt-2">${group.totalSessions - group.attendedSessions} buổi nghỉ • ${group.students ? group.students.length : 0} học sinh</div>
+                                ${group.sessionFee > 0 ? `<div class="text-lg opacity-90 mt-3 font-bold">💵 ${(group.attendedSessions * group.sessionFee).toLocaleString()}đ</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 flex gap-4 flex-wrap">
+                            <button onclick="editGroup(${group.id})" 
+                                    class="bg-blue-500 bg-opacity-80 hover:bg-opacity-100 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105">
+                                ✏️ Chỉnh sửa
+                            </button>
+                            <button onclick="manageStudents(${group.id})" 
+                                    class="bg-green-500 bg-opacity-80 hover:bg-opacity-100 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105">
+                                👥 Học sinh
+                            </button>
+                            <button onclick="deleteGroup(${group.id})" 
+                                    class="bg-red-500 bg-opacity-80 hover:bg-opacity-100 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105">
+                                🗑️ Xóa nhóm
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-lg font-semibold text-gray-800">📋 Lịch sử buổi học gần đây</h4>
+                            <span class="text-sm text-gray-500">${group.sessions.length} buổi tổng cộng</span>
+                        </div>
+                        
+                        ${group.sessions.length === 0 ? `
+                            <div class="text-center py-8 text-gray-500">
+                                <div class="text-4xl mb-2">📚</div>
+                                <p>Chưa có buổi học nào</p>
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                ${group.sessions.slice(-6).reverse().map(session => `
+                                    <div class="border rounded-lg p-3 ${session.attended ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <div class="font-medium text-gray-800">${formatDate(session.date)}</div>
+                                                <div class="text-xs text-gray-500">${group.schedule[session.scheduleIndex].time}</div>
+                                                <div class="text-sm ${session.attended ? 'text-green-600' : 'text-red-600'}">
+                                                    ${session.attended ? '✅ Có mặt' : '❌ Vắng mặt'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                        
+                        <!-- Progress Bar -->
+                        <div class="mt-8">
+                            <div class="flex justify-between text-lg font-semibold text-gray-700 mb-3">
+                                <span>🎯 Tiến độ đến mốc 10 buổi tiếp theo</span>
+                                <span class="bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">${group.attendedSessions % 10}/10</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-4 shadow-inner">
+                                <div class="progress-bar h-4 rounded-full transition-all duration-500" 
+                                     style="width: ${(group.attendedSessions % 10) * 10}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderStats() {
+            const totalGroups = groups.length;
+            const totalSessions = groups.reduce((sum, g) => sum + g.attendedSessions, 0);
+            const totalRevenue = groups.reduce((sum, g) => sum + (g.attendedSessions * g.sessionFee), 0);
+            const totalPossibleSessions = groups.reduce((sum, g) => sum + g.totalSessions, 0);
+            const attendanceRate = totalPossibleSessions > 0 ? Math.round((totalSessions / totalPossibleSessions) * 100) : 0;
+
+            document.getElementById('totalGroups').textContent = totalGroups;
+            document.getElementById('totalSessions').textContent = totalSessions;
+            document.getElementById('totalRevenue').textContent = totalRevenue.toLocaleString() + 'đ';
+            document.getElementById('attendanceRate').textContent = attendanceRate + '%';
+
+            const detailedStats = document.getElementById('detailedStats');
+            if (groups.length === 0) {
+                detailedStats.innerHTML = '<p class="text-gray-500 text-center py-8">Chưa có dữ liệu thống kê</p>';
+                return;
+            }
+
+            detailedStats.innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3 px-4">Nhóm</th>
+                                <th class="text-center py-3 px-4">Buổi học</th>
+                                <th class="text-center py-3 px-4">Tỷ lệ tham gia</th>
+                                <th class="text-center py-3 px-4">Doanh thu</th>
+                                <th class="text-center py-3 px-4">Buổi gần nhất</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${groups.map(group => {
+                                const rate = group.totalSessions > 0 ? Math.round((group.attendedSessions / group.totalSessions) * 100) : 0;
+                                const lastSession = group.sessions.length > 0 ? group.sessions[group.sessions.length - 1] : null;
+                                return `
+                                    <tr class="border-b hover:bg-gray-50">
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center">
+                                                <div class="w-3 h-3 rounded-full mr-3" style="background-color: ${group.color}"></div>
+                                                ${group.name}
+                                            </div>
+                                        </td>
+                                        <td class="text-center py-3 px-4">${group.attendedSessions}/${group.totalSessions}</td>
+                                        <td class="text-center py-3 px-4">
+                                            <span class="px-2 py-1 rounded text-xs ${rate >= 80 ? 'bg-green-100 text-green-800' : rate >= 60 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">
+                                                ${rate}%
+                                            </span>
+                                        </td>
+                                        <td class="text-center py-3 px-4">${(group.attendedSessions * group.sessionFee).toLocaleString()}đ</td>
+                                        <td class="text-center py-3 px-4">${lastSession ? formatDate(lastSession.date) : 'Chưa có'}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function getWeekdayName(weekday) {
+            const days = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+            return days[weekday];
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('vi-VN');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500',
+                milestone: 'bg-purple-500'
+            };
+            
+            notification.className = `notification ${colors[type]} text-white px-6 py-4 rounded-lg shadow-lg max-w-sm`;
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                        ✕
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('notifications').appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        let editingGroupId = null;
+        let managingGroupId = null;
+
+        function editGroup(groupId) {
+            const group = groups.find(g => g.id === groupId);
+            editingGroupId = groupId;
+            
+            document.getElementById('editGroupContent').innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tên nhóm</label>
+                        <input type="text" id="editGroupName" value="${group.name}" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Màu sắc</label>
+                        <input type="color" id="editGroupColor" value="${group.color}" 
+                               class="w-full px-2 py-3 border border-gray-300 rounded-lg h-12">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Học phí/buổi</label>
+                        <input type="number" id="editSessionFee" value="${group.sessionFee}" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Ngày bắt đầu</label>
+                        <input type="date" id="editStartDate" value="${group.startDate}" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Ghi chú</label>
+                    <input type="text" id="editGroupNotes" value="${group.notes || ''}" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Buổi 1</label>
+                        <div class="flex gap-2">
+                            <select id="editWeekday1" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg">
+                                <option value="1" ${group.schedule[0].weekday === 1 ? 'selected' : ''}>Thứ 2</option>
+                                <option value="2" ${group.schedule[0].weekday === 2 ? 'selected' : ''}>Thứ 3</option>
+                                <option value="3" ${group.schedule[0].weekday === 3 ? 'selected' : ''}>Thứ 4</option>
+                                <option value="4" ${group.schedule[0].weekday === 4 ? 'selected' : ''}>Thứ 5</option>
+                                <option value="5" ${group.schedule[0].weekday === 5 ? 'selected' : ''}>Thứ 6</option>
+                                <option value="6" ${group.schedule[0].weekday === 6 ? 'selected' : ''}>Thứ 7</option>
+                                <option value="0" ${group.schedule[0].weekday === 0 ? 'selected' : ''}>Chủ nhật</option>
+                            </select>
+                            <input type="time" id="editTime1" value="${group.schedule[0].time}" 
+                                   class="px-4 py-3 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Buổi 2</label>
+                        <div class="flex gap-2">
+                            <select id="editWeekday2" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg">
+                                <option value="1" ${group.schedule[1].weekday === 1 ? 'selected' : ''}>Thứ 2</option>
+                                <option value="2" ${group.schedule[1].weekday === 2 ? 'selected' : ''}>Thứ 3</option>
+                                <option value="3" ${group.schedule[1].weekday === 3 ? 'selected' : ''}>Thứ 4</option>
+                                <option value="4" ${group.schedule[1].weekday === 4 ? 'selected' : ''}>Thứ 5</option>
+                                <option value="5" ${group.schedule[1].weekday === 5 ? 'selected' : ''}>Thứ 6</option>
+                                <option value="6" ${group.schedule[1].weekday === 6 ? 'selected' : ''}>Thứ 7</option>
+                                <option value="0" ${group.schedule[1].weekday === 0 ? 'selected' : ''}>Chủ nhật</option>
+                            </select>
+                            <input type="time" id="editTime2" value="${group.schedule[1].time}" 
+                                   class="px-4 py-3 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('editGroupModal').classList.remove('hidden');
+            document.getElementById('editGroupModal').classList.add('flex');
+        }
+
+        function closeEditGroup() {
+            document.getElementById('editGroupModal').classList.add('hidden');
+            document.getElementById('editGroupModal').classList.remove('flex');
+            editingGroupId = null;
+        }
+
+        function saveGroupEdit() {
+            const group = groups.find(g => g.id === editingGroupId);
+            
+            group.name = document.getElementById('editGroupName').value.trim();
+            group.color = document.getElementById('editGroupColor').value;
+            group.sessionFee = parseFloat(document.getElementById('editSessionFee').value) || 0;
+            group.startDate = document.getElementById('editStartDate').value;
+            group.notes = document.getElementById('editGroupNotes').value.trim();
+            group.schedule[0].weekday = parseInt(document.getElementById('editWeekday1').value);
+            group.schedule[0].time = document.getElementById('editTime1').value;
+            group.schedule[1].weekday = parseInt(document.getElementById('editWeekday2').value);
+            group.schedule[1].time = document.getElementById('editTime2').value;
+            
+            saveData();
+            renderCurrentView();
+            closeEditGroup();
+            showNotification('Đã cập nhật thông tin nhóm!', 'success');
+        }
+
+        function manageStudents(groupId) {
+            const group = groups.find(g => g.id === groupId);
+            managingGroupId = groupId;
+            
+            if (!group.students) group.students = [];
+            
+            document.getElementById('studentsContent').innerHTML = `
+                <div class="mb-4">
+                    <h4 class="font-semibold text-gray-800 mb-2">Nhóm: ${group.name}</h4>
+                    <p class="text-sm text-gray-600">Hiện có ${group.students.length} học sinh</p>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex gap-2">
+                        <input type="text" id="newStudentName" placeholder="Tên học sinh" 
+                               class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <button onclick="addStudent()" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                            Thêm
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="max-h-48 overflow-y-auto">
+                    ${group.students.length === 0 ? 
+                        '<p class="text-gray-500 text-center py-4">Chưa có học sinh nào</p>' :
+                        group.students.map((student, index) => `
+                            <div class="flex items-center justify-between p-3 border-b">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-sm font-medium text-blue-600 mr-3">
+                                        ${student.name.charAt(0).toUpperCase()}
+                                    </div>
+                                    <span class="font-medium">${student.name}</span>
+                                </div>
+                                <button onclick="removeStudent(${index})" 
+                                        class="text-red-600 hover:text-red-800 px-2 py-1 rounded">
+                                    🗑️
+                                </button>
+                            </div>
+                        `).join('')
+                    }
+                </div>
+            `;
+            
+            document.getElementById('studentsModal').classList.remove('hidden');
+            document.getElementById('studentsModal').classList.add('flex');
+        }
+
+        function closeStudentsModal() {
+            document.getElementById('studentsModal').classList.add('hidden');
+            document.getElementById('studentsModal').classList.remove('flex');
+            managingGroupId = null;
+        }
+
+        function addStudent() {
+            const name = document.getElementById('newStudentName').value.trim();
+            if (!name) {
+                showNotification('Vui lòng nhập tên học sinh!', 'error');
+                return;
+            }
+            
+            const group = groups.find(g => g.id === managingGroupId);
+            if (!group.students) group.students = [];
+            
+            group.students.push({
+                id: Date.now(),
+                name: name,
+                joinDate: new Date().toISOString().split('T')[0]
+            });
+            
+            saveData();
+            manageStudents(managingGroupId); // Refresh the modal
+            showNotification(`Đã thêm học sinh "${name}"!`, 'success');
+        }
+
+        function removeStudent(index) {
+            const group = groups.find(g => g.id === managingGroupId);
+            const studentName = group.students[index].name;
+            
+            if (confirm(`Bạn có chắc chắn muốn xóa học sinh "${studentName}"?`)) {
+                group.students.splice(index, 1);
+                saveData();
+                manageStudents(managingGroupId); // Refresh the modal
+                showNotification(`Đã xóa học sinh "${studentName}"!`, 'success');
+            }
+        }
+
+        // Initialize the app
+        function initializeApp() {
+            // Update lunar calendar toggle text
+            const toggleText = document.getElementById('lunarToggleText');
+            if (toggleText) {
+                toggleText.textContent = showLunarCalendar ? 'Ẩn lịch âm' : 'Hiện lịch âm';
+            }
+            
+            renderCurrentView();
+        }
+        
+        initializeApp();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97097f05257909c8',t:'MTc1NTQzNzExMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
